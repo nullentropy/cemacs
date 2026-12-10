@@ -25,9 +25,23 @@ func newEmacs() *emacs {
 	return &emacs{server: "caution-" + strconv.Itoa(os.Getpid()), client: client}
 }
 
-func (e *emacs) argv() []string {
+func (e *emacs) argv(bg string) []string {
 	return []string{"emacs", "-nw", "--eval",
-		fmt.Sprintf(`(progn (require 'server) (setq server-name %q) (server-start) (xterm-mouse-mode 1) %s)`, e.server, wheelForm)}
+		fmt.Sprintf(`(progn (require 'server) (setq server-name %q) (server-start) (xterm-mouse-mode 1) %s %s)`, e.server, wheelForm, bgForm(bg))}
+}
+
+func bgForm(bg string) string {
+	return fmt.Sprintf(`(progn
+  (defun cemacs-send-bg (&rest _)
+    (let ((rgb (or (tty-color-standard-values (or (face-background 'default nil t) ""))
+                   (tty-color-standard-values %q))))
+      (when rgb
+        (send-string-to-terminal
+         (apply #'format "\e]11;#%%02x%%02x%%02x\e\\" (mapcar (lambda (v) (/ v 257)) rgb))))))
+  (add-hook 'enable-theme-functions #'cemacs-send-bg)
+  (add-hook 'disable-theme-functions #'cemacs-send-bg)
+  (add-hook 'window-setup-hook #'cemacs-send-bg)
+  (cemacs-send-bg))`, bg)
 }
 
 const wheelForm = `(progn (require 'mwheel)

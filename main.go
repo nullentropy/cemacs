@@ -36,7 +36,7 @@ func main() {
 	em := newEmacs()
 	argv := flag.Args()
 	if len(argv) == 0 {
-		argv = em.argv()
+		argv = em.argv(*bg)
 	}
 	fonts := term.LoadFonts(*fontGlob)
 

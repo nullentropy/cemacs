@@ -27,8 +27,24 @@ func TestWheelMovesLikeArrowKeys(t *testing.T) {
 }
 
 func TestArgvIncludesWheelForm(t *testing.T) {
-	argv := (&emacs{server: "s"}).argv()
+	argv := (&emacs{server: "s"}).argv("#000000")
 	if !strings.Contains(argv[len(argv)-1], wheelForm) {
 		t.Fatalf("argv does not install the wheel bindings: %q", argv)
+	}
+}
+
+func TestThemeSendsBackground(t *testing.T) {
+	bin, err := exec.LookPath("emacs")
+	if err != nil {
+		t.Skip("emacs not on PATH")
+	}
+	theme := `(progn (deftheme probe) (custom-theme-set-faces 'probe '(default ((t (:background "#123456"))))) (enable-theme 'probe))`
+	out, err := exec.Command(bin, "-Q", "--batch", "--eval", bgForm("#282c34"), "--eval", theme).CombinedOutput()
+	if err != nil {
+		t.Fatalf("emacs: %v\n%s", err, out)
+	}
+	want := "\x1b]11;#282c34\x1b\\\x1b]11;#123456\x1b\\"
+	if !strings.Contains(string(out), want) {
+		t.Fatalf("emacs sent %q, want %q: the fallback before the theme, then the theme's background", out, want)
 	}
 }
