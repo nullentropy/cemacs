@@ -47,7 +47,7 @@ func main() {
 		}
 	}
 
-	mount := func(s *caution.Session) *caution.Node {
+	mount := func(s *caution.Session) caution.Node {
 		var onExit func()
 		if *addr == "" {
 			onExit = func() {

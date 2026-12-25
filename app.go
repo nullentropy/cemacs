@@ -18,8 +18,8 @@ type app struct {
 	w    *term.Window
 	t    *term.Term
 	upd  *updates
-	root *caution.Node
-	dlg  *caution.Node
+	root *caution.PanelNode
+	dlg  *caution.DialogNode
 }
 
 func newApp(s *caution.Session, em *emacs, upd *updates, cfg *term.Settings, save func(), wo term.WindowOptions, o term.Options) *app {
@@ -55,7 +55,7 @@ func (a *app) copySelection() {
 func (a *app) buildMenu() {
 	em := a.em
 	cmd := func(title, key string, candidates ...string) caution.MenuItem {
-		return caution.MenuItem{Title: title, Key: key, OnPick: func() { em.command(candidates...) }}
+		return caution.MenuItem{Title: title, Shortcut: key, OnPick: func() { em.command(candidates...) }}
 	}
 	sep := caution.MenuItem{Sep: true}
 
@@ -95,8 +95,8 @@ func (a *app) buildMenu() {
 			cmd("Undo", "cmd+z", "undo-fu-only-undo", "undo"),
 			cmd("Redo", "cmd+shift+z", "undo-fu-only-redo", "undo-redo"),
 			sep,
-			{Title: "Copy", Key: "cmd+c", OnPick: a.copySelection},
-			{Title: "Paste", Key: "cmd+v", OnPick: a.t.PasteClipboard},
+			{Title: "Copy", Shortcut: "cmd+c", OnPick: a.copySelection},
+			{Title: "Paste", Shortcut: "cmd+v", OnPick: a.t.PasteClipboard},
 			cmd("Select All", "cmd+a", "mark-whole-buffer"),
 			sep,
 			cmd("Find in Buffer…", "cmd+f", "+default/search-buffer", "consult-line", "isearch-forward"),
@@ -115,7 +115,7 @@ func (a *app) buildMenu() {
 			cmd("Magit Status", "cmd+g", "magit-status"),
 			cmd("Describe Key…", "cmd+shift+k", "describe-key"),
 			sep,
-			{Title: "Restart Emacs", Key: "cmd+shift+r", OnPick: a.t.Restart},
+			{Title: "Restart Emacs", Shortcut: "cmd+shift+r", OnPick: a.t.Restart},
 		}},
 	}...)
 }
@@ -186,10 +186,10 @@ func sentence(err error) string {
 	return strings.ToUpper(s[:1]) + s[1:] + "."
 }
 
-func (a *app) dialog(title, body string, buttons ...*caution.Node) {
+func (a *app) dialog(title, body string, buttons ...caution.Node) {
 	a.closeDialog()
 	if len(buttons) == 0 && body != "" {
-		buttons = []*caution.Node{caution.Button("OK").Primary().OnClick(a.closeDialog)}
+		buttons = []caution.Node{caution.Button("OK").Primary().OnClick(a.closeDialog)}
 	}
 	h := 110.0
 	if body != "" {

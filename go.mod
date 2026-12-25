@@ -1,10 +1,10 @@
 module github.com/nullentropy/cemacs
 
-go 1.26.0
+go 1.27
 
 require (
-	github.com/nullentropy/caution v1.8.1
-	github.com/nullentropy/cterm v0.3.5
+	github.com/nullentropy/caution v1.10.0
+	github.com/nullentropy/cterm v0.4.0
 	golang.org/x/image v0.48.0
 )
 
